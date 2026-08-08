@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deeply Rooted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#2C3B2E;
+    --sage:#E9EEE4;
+    --parchment:#F7F4EC;
+    --moss:#6B8F5D;
+    --root:#8B6F52;
+    --card:#FBF9F3;
+    --line: rgba(44,59,46,0.12);
+    --font-body:'Inter', sans-serif;
+    --font-display:'Lora', serif;
+    --radius:16px;
+    --shadow: 0 2px 14px rgba(44,59,46,0.08);
+  }
+  [data-theme="light"]{ --sage:#FFFFFF; --parchment:#F7F0E4; --card:#FFFFFF; --moss:#B7935A; --root:#9C7A4F; --pine:#3A3229; }
+  [data-theme="neutral"]{ --sage:#EDEBE6; --parchment:#F4F1EA; --card:#FAF8F4; --moss:#8C8577; --root:#6E6A5F; --pine:#33312C; }
+  [data-font="serif"] .use-font{ font-family: var(--font-display); }
+  [data-font="hand"] .use-font{ font-family:'Caveat', cursive; font-size:1.25em; }
+  [data-font="sans"] .use-font{ font-family: var(--font-body); }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family: var(--font-body);
+    background: var(--sage);
+    color: var(--pine);
+    display:flex; justify-content:center;
+    min-height:100vh;
+    transition: background .4s ease;
+  }
+  #frame{
+    width:100%; max-width:420px; min-height:100vh;
+    background: var(--parchment);
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .screen{
+    display:none; flex-direction:column; flex:1;
+    padding:28px 22px 100px 22px;
+    animation: fadeIn .45s ease;
+    overflow-y:auto;
+  }
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* Splash */
+  #splash{ align-items:center; justify-content:center; text-align:center; }
+  #splash .roots{ width:120px; height:120px; margin-bottom:18px; }
+  #splash h1{ font-family:var(--font-display); font-size:28px; font-weight:600; letter-spacing:.3px;}
+  #splash p{ margin-top:8px; color:var(--root); font-size:14px; }
+
+  h1,h2,h3{ font-family:var(--font-display); font-weight:600; }
+  .eyebrow{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--root); margin-bottom:6px; font-weight:600;}
+  .muted{ color:var(--root); }
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:20px;
+    box-shadow: var(--shadow); border:1px solid var(--line);
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    background:var(--moss); color:var(--card); border:none; border-radius:12px;
+    padding:14px 20px; font-size:15px; font-weight:600; cursor:pointer;
+    font-family:var(--font-body); width:100%; transition:transform .15s ease, opacity .15s;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn.secondary{ background:transparent; color:var(--pine); border:1.5px solid var(--line); }
+  .btn.ghost{ background:transparent; color:var(--moss); font-weight:600; }
+
+  input[type=text], textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:10px; padding:12px 14px;
+    font-family:var(--font-body); font-size:15px; background:var(--card); color:var(--pine);
+    resize:vertical;
+  }
+  input[type=text]:focus, textarea:focus{ outline:none; border-color:var(--moss); }
+  label.field-label{ display:block; font-size:13px; font-weight:600; color:var(--root); margin:18px 0 8px; }
+
+  /* Onboarding */
+  .step-dots{ display:flex; gap:6px; margin-bottom:28px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--line); }
+  .dot.active{ background:var(--moss); }
+  .choice-card{
+    border:1.5px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px;
+    cursor:pointer; background:var(--card); transition:.15s;
+  }
+  .choice-card.selected{ border-color:var(--moss); box-shadow:0 0 0 2px var(--moss) inset; }
+  .swatch-row{ display:flex; gap:10px; margin-top:8px; }
+  .swatch{ width:22px; height:22px; border-radius:50%; border:1px solid var(--line); }
+
+  /* Home */
+  .greeting{ font-size:22px; margin-bottom:2px; }
+  .date-line{ font-size:13px; color:var(--root); margin-bottom:20px; }
+  .streak-box{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .streak-box svg{ flex-shrink:0; }
+  .streak-text .num{ font-family:var(--font-display); font-size:20px; font-weight:600; }
+  .streak-text .lbl{ font-size:12px; color:var(--root); }
+  .dash-card{ margin-bottom:16px; cursor:pointer; }
+  .dash-card h3{ font-size:17px; margin-bottom:4px; }
+  .dash-card p{ font-size:13px; color:var(--root); }
+  .pill{ display:inline-block; font-size:11px; padding:3px 10px; border-radius:20px; background:var(--sage); color:var(--moss); font-weight:600; margin-top:10px;}
+
+  /* Bottom nav */
+  #bottomnav{
+    position:absolute; bottom:0; left:0; right:0; background:var(--card);
+    border-top:1px solid var(--line); display:flex; padding:10px 8px 14px;
+    z-index:5;
+  }
+  #bottomnav button{
+    flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:var(--root); font-size:10px; font-family:var(--font-body); cursor:pointer; padding:6px 0; font-weight:600;
+  }
+  #bottomnav button.active{ color:var(--moss); }
+  #bottomnav svg{ width:20px; height:20px; }
+
+  /* Devotion entry */
+  .top-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .back-btn{ background:none; border:none; cursor:pointer; color:var(--pine); font-size:20px; }
+  .section-block{ margin-bottom:20px; }
+  .section-block .tag{ font-size:12px; font-weight:700; letter-spacing:1px; color:var(--moss); margin-bottom:6px; display:block;}
+  .save-toast{
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--pine); color:var(--parchment); padding:10px 18px; border-radius:30px;
+    font-size:13px; opacity:0; pointer-events:none; transition:.3s; z-index:20;
+  }
+  .save-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .fav-toggle{ background:none; border:none; font-size:20px; cursor:pointer; color:var(--line); }
+  .fav-toggle.active{ color:var(--root); }
+
+  /* Calendar/List */
+  .view-toggle{ display:flex; background:var(--sage); border-radius:12px; padding:4px; margin-bottom:20px;}
+  .view-toggle button{ flex:1; padding:9px; border:none; background:none; border-radius:9px; font-size:13px; font-weight:600; color:var(--root); cursor:pointer;}
+  .view-toggle button.active{ background:var(--card); color:var(--pine); box-shadow:var(--shadow);}
+  .month-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .month-head button{ background:none; border:none; font-size:16px; color:var(--moss); cursor:pointer; }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; }
+  .cal-grid .dow{ font-size:10px; color:var(--root); font-weight:700; margin-bottom:4px; }
+  .cal-day{ aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:8px; font-size:13px; cursor:pointer; position:relative; color:var(--pine);}
+  .cal-day.empty{ visibility:hidden; }
+  .cal-day.has-entry{ background:var(--sage); font-weight:700; }
+  .cal-day.today{ box-shadow:0 0 0 1.5px var(--moss) inset; }
+  .cal-day .fav-dot{ position:absolute; top:2px; right:4px; font-size:8px; color:var(--root); }
+  .search-bar{ margin-bottom:14px; }
+  .list-item{ padding:14px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .list-item .li-date{ font-size:12px; color:var(--root); font-weight:700; margin-bottom:3px; }
+  .list-item .li-excerpt{ font-size:14px; }
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--root); font-size:14px; }
+
+  /* Motivational */
+  .verse-card{ text-align:center; padding:40px 24px; margin-bottom:18px; }
+  .verse-card blockquote{ font-family:var(--font-display); font-style:italic; font-size:20px; line-height:1.5; margin-bottom:14px; }
+  .verse-card cite{ font-size:12px; color:var(--root); font-weight:700; letter-spacing:.5px; }
+  .verse-nav{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .verse-nav button{ background:var(--card); border:1px solid var(--line); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; }
+  .source-toggle{ display:flex; gap:8px; margin-bottom:16px; }
+  .source-toggle button{ flex:1; padding:8px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:12px; font-weight:600; color:var(--root); cursor:pointer;}
+  .source-toggle button.active{ background:var(--moss); color:var(--card); border-color:var(--moss); }
+
+  /* Settings */
+  .settings-row{ display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--line); }
+  .settings-row .lbl{ font-size:14px; }
+  .settings-row .val{ font-size:13px; color:var(--root); }
+  .switch{ width:42px; height:24px; background:var(--line); border-radius:20px; position:relative; cursor:pointer; }
+  .switch.on{ background:var(--moss); }
+  .switch::after{ content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch.on::after{ left:20px; }
+
+  h2.page-title{ font-size:22px; margin-bottom:4px; }
+  .page-sub{ font-size:13px; color:var(--root); margin-bottom:22px; }
+</style>
+</head>
+<body>
+<div id="frame" data-theme="calm_green" data-font="serif">
+
+  <!-- SPLASH -->
+  <div class="screen active" id="splash">
+    <svg class="roots" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="38" r="26" fill="var(--moss)" opacity="0.15"/>
+      <path d="M60 20 C60 20 60 55 60 55" stroke="var(--moss)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M60 55 C60 55 40 70 28 100" stroke="var(--root)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M60 55 C60 55 80 68 92 98" stroke="var(--root)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M60 55 C60 55 60 75 60 105" stroke="var(--root)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M60 65 C60 65 48 78 44 92" stroke="var(--root)" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".6"/>
+      <path d="M60 65 C60 65 72 78 76 92" stroke="var(--root)" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".6"/>
+    </svg>
+    <h1 class="use-font">Deeply Rooted</h1>
+    <p>a quiet place to grow</p>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="screen" id="onboard">
+    <div class="step-dots">
+      <div class="dot active" data-step="1"></div>
+      <div class="dot" data-step="2"></div>
+      <div class="dot" data-step="3"></div>
+    </div>
+    <div id="ob-step-1">
+      <div class="eyebrow">Welcome</div>
+      <h2 style="font-size:24px; margin-bottom:10px;">What should we call you?</h2>
+      <p class="page-sub">We'll use this to greet you each time you open your journal.</p>
+      <input type="text" id="ob-name" placeholder="Your first name" style="font-size:18px; padding:16px;">
+      <div style="flex:1;"></div>
+      <button class="btn" style="margin-top:24px;" onclick="obNext(1)">Continue</button>
+    </div>
+    <div id="ob-step-2" style="display:none;">
+      <div class="eyebrow">Font style</div>
+      <h2 style="font-size:24px; margin-bottom:10px;">Choose how words feel</h2>
+      <p class="page-sub">You can change this anytime in Settings.</p>
+      <div class="choice-card" data-font="sans" onclick="pickFont('sans',this)"><div style="font-family:'Inter',sans-serif; font-size:17px;">Grace still finds me here.</div><div class="muted" style="font-size:12px; margin-top:4px;">Sans-serif · clean & modern</div></div>
+      <div class="choice-card selected" data-font="serif" onclick="pickFont('serif',this)"><div style="font-family:'Lora',serif; font-size:17px;">Grace still finds me here.</div><div class="muted" style="font-size:12px; margin-top:4px;">Serif · warm & traditional</div></div>
+      <div class="choice-card" data-font="hand" onclick="pickFont('hand',this)"><div style="font-family:'Caveat',cursive; font-size:22px;">Grace still finds me here.</div><div class="muted" style="font-size:12px; margin-top:4px;">Minimal handwritten · personal</div></div>
+      <div style="flex:1;"></div>
+      <button class="btn" style="margin-top:10px;" onclick="obNext(2)">Continue</button>
+    </div>
+    <div id="ob-step-3" style="display:none;">
+      <div class="eyebrow">Theme</div>
+      <h2 style="font-size:24px; margin-bottom:10px;">Pick your space</h2>
+      <p class="page-sub">A calm backdrop for daily reflection.</p>
+      <div class="choice-card" data-theme="light" onclick="pickTheme('light',this)">
+        <div style="font-weight:600; font-size:14px;">Light</div><div class="muted" style="font-size:12px;">white + soft beige</div>
+        <div class="swatch-row"><div class="swatch" style="background:#FFFFFF;"></div><div class="swatch" style="background:#F7F0E4;"></div><div class="swatch" style="background:#B7935A;"></div></div>
+      </div>
+      <div class="choice-card selected" data-theme="calm_green" onclick="pickTheme('calm_green',this)">
+        <div style="font-weight:600; font-size:14px;">Calm Green</div><div class="muted" style="font-size:12px;">light green tones</div>
+        <div class="swatch-row"><div class="swatch" style="background:#E9EEE4;"></div><div class="swatch" style="background:#F7F4EC;"></div><div class="swatch" style="background:#6B8F5D;"></div></div>
+      </div>
+      <div class="choice-card" data-theme="neutral" onclick="pickTheme('neutral',this)">
+        <div style="font-weight:600; font-size:14px;">Neutral</div><div class="muted" style="font-size:12px;">gray + cream tones</div>
+        <div class="swatch-row"><div class="swatch" style="background:#EDEBE6;"></div><div class="swatch" style="background:#F4F1EA;"></div><div class="swatch" style="background:#8C8577;"></div></div>
+      </div>
+      <div style="flex:1;"></div>
+      <button class="btn" style="margin-top:10px;" onclick="finishOnboarding()">Begin My Journey</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="home">
+    <div class="greeting use-font" id="home-greeting">Good day</div>
+    <div class="date-line" id="home-date"></div>
+    <div class="streak-box card">
+      <svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="16" r="10" fill="var(--moss)" opacity=".18"/><path d="M23 6 L23 24" stroke="var(--moss)" stroke-width="2.5" stroke-linecap="round"/><path d="M23 24 L14 40" stroke="var(--root)" stroke-width="2" stroke-linecap="round"/><path d="M23 24 L23 42" stroke="var(--root)" stroke-width="2" stroke-linecap="round"/><path d="M23 24 L32 40" stroke="var(--root)" stroke-width="2" stroke-linecap="round"/></svg>
+      <div class="streak-text"><div class="num" id="streak-num">Day 1</div><div class="lbl">of your journey</div></div>
+    </div>
+    <div class="card dash-card" onclick="openTodayEntry()">
+      <span class="eyebrow">Today's Devotion</span>
+      <h3>Read · Reflect · Relate · Request</h3>
+      <p id="devo-status-text">Not started yet</p>
+      <span class="pill" id="devo-pill">Write Today's Devotion</span>
+    </div>
+    <div class="card dash-card" onclick="go('motivational')">
+      <span class="eyebrow">Today's Verse</span>
+      <h3>Motivational Page</h3>
+      <p id="verse-preview">Tap to read today's verse</p>
+      <span class="pill">View</span>
+    </div>
+  </div>
+
+  <!-- DEVOTION ENTRY -->
+  <div class="screen" id="entry">
+    <div class="top-row">
+      <button class="back-btn" onclick="go('home')">←</button>
+      <div style="text-align:center;">
+        <div class="eyebrow" id="entry-date-label">TODAY</div>
+      </div>
+      <button class="fav-toggle" id="fav-btn" onclick="toggleFav()">★</button>
+    </div>
+    <div class="section-block">
+      <span class="tag">READ</span>
+      <textarea id="f-read" rows="2" placeholder="Today I read..."></textarea>
+    </div>
+    <div class="section-block">
+      <span class="tag">REFLECT</span>
+      <textarea id="f-reflect" rows="4" placeholder="What stood out to me..."></textarea>
+    </div>
+    <div class="section-block">
+      <span class="tag">RELATE</span>
+      <textarea id="f-relate" rows="4" placeholder="How this applies to my life..."></textarea>
+    </div>
+    <div class="section-block">
+      <span class="tag">REQUEST</span>
+      <textarea id="f-request" rows="3" placeholder="My prayer today..."></textarea>
+    </div>
+    <button class="btn" onclick="saveEntry()">Save Entry</button>
+  </div>
+
+  <!-- CALENDAR / HISTORY -->
+  <div class="screen" id="history">
+    <h2 class="page-title use-font">Your Journey</h2>
+    <p class="page-sub">Revisit any day you've written.</p>
+    <div class="view-toggle">
+      <button id="tog-cal" class="active" onclick="setHistView('cal')">Calendar</button>
+      <button id="tog-list" onclick="setHistView('list')">List</button>
+    </div>
+    <div id="cal-view">
+      <div class="month-head">
+        <button onclick="shiftMonth(-1)">‹</button>
+        <div id="month-label" style="font-weight:600;"></div>
+        <button onclick="shiftMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div id="list-view" style="display:none;">
+      <input type="text" class="search-bar" id="search-input" placeholder="Search your entries..." oninput="renderList()">
+      <div id="list-container"></div>
+    </div>
+  </div>
+
+  <!-- MOTIVATIONAL -->
+  <div class="screen" id="motivational">
+    <h2 class="page-title use-font">Today's Verse</h2>
+    <p class="page-sub" id="verse-date-sub"></p>
+    <div class="source-toggle">
+      <button id="src-preloaded" class="active" onclick="setVerseSource('preloaded')">Preloaded verse</button>
+      <button id="src-own" onclick="setVerseSource('own')">Use my own verse</button>
+    </div>
+    <div class="card verse-card">
+      <blockquote id="mv-text" class="use-font">"..."</blockquote>
+      <cite id="mv-ref">—</cite>
+    </div>
+    <div id="mv-own-input" style="display:none;">
+      <label class="field-label">Your verse</label>
+      <textarea id="mv-input-text" rows="3" placeholder="Type your verse..."></textarea>
+      <label class="field-label">Reference</label>
+      <input type="text" id="mv-input-ref" placeholder="e.g. Psalm 23:1">
+    </div>
+    <label class="field-label">A short note (optional)</label>
+    <textarea id="mv-note" rows="2" placeholder="Why this verse matters to you today..."></textarea>
+    <button class="btn" style="margin-top:16px;" onclick="saveVerse()">Save</button>
+    <div class="verse-nav" style="margin-top:20px;">
+      <button onclick="shiftVerseDay(-1)">‹</button>
+      <span class="muted" style="font-size:12px;">Browse other days</span>
+      <button onclick="shiftVerseDay(1)">›</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="settings">
+    <h2 class="page-title use-font">Settings</h2>
+    <p class="page-sub">Personalize your space.</p>
+    <div class="settings-row" onclick="editName()">
+      <div class="lbl">Name</div><div class="val" id="set-name">—</div>
+    </div>
+    <div class="settings-row" onclick="cycleFont()">
+      <div class="lbl">Font Style</div><div class="val" id="set-font">Serif</div>
+    </div>
+    <div class="settings-row" onclick="cycleTheme()">
+      <div class="lbl">Theme</div><div class="val" id="set-theme">Calm Green</div>
+    </div>
+    <div class="settings-row">
+      <div class="lbl">Daily Reminder</div>
+      <div class="switch" id="reminder-switch" onclick="toggleReminder()"></div>
+    </div>
+    <div class="settings-row" id="reminder-time-row" style="display:none;">
+      <div class="lbl">Reminder Time</div>
+      <input type="text" id="reminder-time" value="8:00 AM" style="width:110px; text-align:right; border:none; background:none; font-size:13px; color:var(--root);">
+    </div>
+    <div class="settings-row" onclick="exportJournal()">
+      <div class="lbl">Export Journal</div><div class="val">PDF / Text ›</div>
+    </div>
+    <p style="margin-top:30px; font-size:11px; color:var(--root); text-align:center;">Deeply Rooted · v1.0 · All entries stored privately on this device</p>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button data-nav="home" onclick="go('home')" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>Home
+    </button>
+    <button data-nav="history" onclick="go('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar
+    </button>
+    <button data-nav="motivational" onclick="go('motivational')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v14M6 9l6-6 6 6M5 21h14"/></svg>Verse
+    </button>
+    <button data-nav="settings" onclick="go('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+    </button>
+  </div>
+
+  <div class="save-toast" id="toast">Saved 🌿</div>
+</div>
+
+<script>
+const PRELOADED_VERSES = [
+  {text:"Blessed is the one who trusts in the Lord, whose confidence is in him. They will be like a tree planted by the water that sends out its roots by the stream.", ref:"Jeremiah 17:7-8"},
+  {text:"The Lord is my shepherd, I lack nothing.", ref:"Psalm 23:1"},
+  {text:"I can do all this through him who gives me strength.", ref:"Philippians 4:13"},
+  {text:"Trust in the Lord with all your heart and lean not on your own understanding.", ref:"Proverbs 3:5"},
+  {text:"Be still, and know that I am God.", ref:"Psalm 46:10"},
+  {text:"And we know that in all things God works for the good of those who love him.", ref:"Romans 8:28"},
+  {text:"Cast all your anxiety on him because he cares for you.", ref:"1 Peter 5:7"},
+  {text:"The Lord is my light and my salvation—whom shall I fear?", ref:"Psalm 27:1"},
+  {text:"Come to me, all you who are weary and burdened, and I will give you rest.", ref:"Matthew 11:28"},
+  {text:"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you.", ref:"Jeremiah 29:11"},
+  {text:"Rejoice always, pray continually, give thanks in all circumstances.", ref:"1 Thessalonians 5:16-18"},
+  {text:"But those who hope in the Lord will renew their strength. They will soar on wings like eagles.", ref:"Isaiah 40:31"},
+  {text:"Do not be anxious about anything, but in every situation, by prayer and petition, present your requests to God.", ref:"Philippians 4:6"},
+  {text:"This is the day that the Lord has made; let us rejoice and be glad in it.", ref:"Psalm 118:24"},
+  {text:"Love is patient, love is kind. It does not envy, it does not boast, it is not proud.", ref:"1 Corinthians 13:4"},
+  {text:"Let all that you do be done in love.", ref:"1 Corinthians 16:14"},
+  {text:"He heals the brokenhearted and binds up their wounds.", ref:"Psalm 147:3"},
+  {text:"Delight yourself in the Lord, and he will give you the desires of your heart.", ref:"Psalm 37:4"},
+  {text:"For where two or three gather in my name, there am I with them.", ref:"Matthew 18:20"},
+  {text:"Give thanks to the Lord, for he is good; his love endures forever.", ref:"Psalm 107:1"}
+];
+
+let prefs = { name:'', font:'serif', theme:'calm_green', onboarded:false, reminder:false, reminderTime:'8:00 AM' };
+let today = new Date();
+let calMonth = new Date();
+let verseCursor = new Date();
+let histView = 'cal';
+let obChoiceFont = 'serif';
+let obChoiceTheme = 'calm_green';
+let currentEntryDate = null;
+let entriesCache = {}; // dateStr -> entry object
+let entryDatesSet = new Set();
+
+function fmt(d){ return d.toISOString().slice(0,10); }
+function humanDate(d){ return d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+
+async function loadPrefs(){
+  try{
+    const r = await window.storage.get('prefs');
+    if(r && r.value) prefs = JSON.parse(r.value);
+  }catch(e){}
+}
+async function savePrefs(){
+  try{ await window.storage.set('prefs', JSON.stringify(prefs)); }catch(e){}
+}
+
+async function loadEntryDates(){
+  try{
+    const r = await window.storage.list('entry:');
+    entryDatesSet = new Set((r && r.keys ? r.keys : []).map(k=>k.replace('entry:','')));
+  }catch(e){ entryDatesSet = new Set(); }
+}
+
+function applyTheme(){
+  const frame = document.getElementById('frame');
+  frame.setAttribute('data-theme', prefs.theme);
+  frame.setAttribute('data-font', prefs.font);
+}
+
+function go(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.remove('active'));
+  const navBtn = document.querySelector(`#bottomnav button[data-nav="${screenId}"]`);
+  if(navBtn) navBtn.classList.add('active');
+  if(screenId==='home') renderHome();
+  if(screenId==='history') renderHistory();
+  if(screenId==='motivational') renderVerse();
+  if(screenId==='settings') renderSettings();
+}
+
+/* ---------- ONBOARDING ---------- */
+function obNext(step){
+  if(step===1){
+    const name = document.getElementById('ob-name').value.trim();
+    prefs.name = name || 'Friend';
+    document.getElementById('ob-step-1').style.display='none';
+    document.getElementById('ob-step-2').style.display='block';
+    document.querySelectorAll('.dot')[1].classList.add('active');
+  } else if(step===2){
+    document.getElementById('ob-step-2').style.display='none';
+    document.getElementById('ob-step-3').style.display='block';
+    document.querySelectorAll('.dot')[2].classList.add('active');
+  }
+}
+function pickFont(f, el){
+  obChoiceFont = f;
+  el.parentElement.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function pickTheme(t, el){
+  obChoiceTheme = t;
+  el.parentElement.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('frame').setAttribute('data-theme', t);
+}
+async function finishOnboarding(){
+  prefs.font = obChoiceFont;
+  prefs.theme = obChoiceTheme;
+  prefs.onboarded = true;
+  applyTheme();
+  await savePrefs();
+  go('home');
+}
+
+/* ---------- HOME ---------- */
+async function renderHome(){
+  document.getElementById('home-greeting').textContent = `Good day, ${prefs.name || 'friend'}`;
+  document.getElementById('home-date').textContent = humanDate(today);
+  await loadEntryDates();
+  document.getElementById('streak-num').textContent = `Day ${entryDatesSet.size}`;
+  const todayKey = fmt(today);
+  const status = document.getElementById('devo-status-text');
+  const pill = document.getElementById('devo-pill');
+  if(entryDatesSet.has(todayKey)){
+    status.textContent = "Today's reflection is complete.";
+    pill.textContent = "Continue / Edit";
+  } else {
+    status.textContent = "You haven't written today yet.";
+    pill.textContent = "Write Today's Devotion";
+  }
+  const v = PRELOADED_VERSES[dayOfYear(today) % PRELOADED_VERSES.length];
+  document.getElementById('verse-preview').textContent = `"${v.text.slice(0,60)}${v.text.length>60?'...':''}"`;
+}
+function dayOfYear(d){ const start = new Date(d.getFullYear(),0,0); const diff = d - start; return Math.floor(diff / 86400000); }
+function openTodayEntry(){ openEntry(fmt(today)); }
+
+/* ---------- DEVOTION ENTRY ---------- */
+async function openEntry(dateStr){
+  currentEntryDate = dateStr;
+  const d = new Date(dateStr+'T00:00:00');
+  document.getElementById('entry-date-label').textContent = (dateStr===fmt(today)) ? 'TODAY · ' + humanDate(d).toUpperCase() : humanDate(d).toUpperCase();
+  let entry = {read:'',reflect:'',relate:'',request:'',favorite:false};
+  try{
+    const r = await window.storage.get('entry:'+dateStr);
+    if(r && r.value) entry = JSON.parse(r.value);
+  }catch(e){}
+  document.getElementById('f-read').value = entry.read||'';
+  document.getElementById('f-reflect').value = entry.reflect||'';
+  document.getElementById('f-relate').value = entry.relate||'';
+  document.getElementById('f-request').value = entry.request||'';
+  document.getElementById('fav-btn').classList.toggle('active', !!entry.favorite);
+  go('entry');
+}
+async function saveEntry(){
+  if(!currentEntryDate) return;
+  const favActive = document.getElementById('fav-btn').classList.contains('active');
+  const entry = {
+    read: document.getElementById('f-read').value,
+    reflect: document.getElementById('f-reflect').value,
+    relate: document.getElementById('f-relate').value,
+    request: document.getElementById('f-request').value,
+    favorite: favActive,
+    updated: new Date().toISOString()
+  };
+  try{
+    await window.storage.set('entry:'+currentEntryDate, JSON.stringify(entry));
+    toast('Your reflection has been saved 🕊');
+    await loadEntryDates();
+  }catch(e){ toast('Could not save — try again'); }
+}
+function toggleFav(){ document.getElementById('fav-btn').classList.toggle('active'); }
+
+/* ---------- HISTORY (CALENDAR + LIST) ---------- */
+function setHistView(v){
+  histView = v;
+  document.getElementById('tog-cal').classList.toggle('active', v==='cal');
+  document.getElementById('tog-list').classList.toggle('active', v==='list');
+  document.getElementById('cal-view').style.display = v==='cal' ? 'block':'none';
+  document.getElementById('list-view').style.display = v==='list' ? 'block':'none';
+  if(v==='list') renderList();
+}
+async function renderHistory(){
+  await loadEntryDates();
+  renderCalendar();
+  if(histView==='list') renderList();
+}
+function shiftMonth(dir){ calMonth.setMonth(calMonth.getMonth()+dir); renderCalendar(); }
+function renderCalendar(){
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  document.getElementById('month-label').textContent = calMonth.toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  ['S','M','T','W','T','F','S'].forEach(d=>{
+    const el = document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el);
+  });
+  const firstDay = new Date(y,m,1).getDay();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  for(let i=0;i<firstDay;i++){ const el=document.createElement('div'); el.className='cal-day empty'; grid.appendChild(el); }
+  for(let day=1; day<=daysInMonth; day++){
+    const dStr = fmt(new Date(y,m,day));
+    const el = document.createElement('div');
+    el.className = 'cal-day' + (entryDatesSet.has(dStr) ? ' has-entry' : '') + (dStr===fmt(today) ? ' today':'');
+    el.textContent = day;
+    el.onclick = ()=>openEntry(dStr);
+    grid.appendChild(el);
+  }
+}
+async function renderList(){
+  const container = document.getElementById('list-container');
+  const query = (document.getElementById('search-input').value||'').toLowerCase();
+  await loadEntryDates();
+  const dates = Array.from(entryDatesSet).sort().reverse();
+  if(dates.length===0){
+    container.innerHTML = '<div class="empty-state">No entries yet.<br>Your written reflections will appear here.</div>';
+    return;
+  }
+  let html = '';
+  let matches = 0;
+  for(const dStr of dates){
+    let entry = entriesCache[dStr];
+    if(!entry){
+      try{ const r = await window.storage.get('entry:'+dStr); entry = r&&r.value ? JSON.parse(r.value) : {}; entriesCache[dStr]=entry; }catch(e){ entry={}; }
+    }
+    const blob = `${entry.read||''} ${entry.reflect||''} ${entry.relate||''} ${entry.request||''}`.toLowerCase();
+    if(query && !blob.includes(query)) continue;
+    matches++;
+    const d = new Date(dStr+'T00:00:00');
+    const excerpt = (entry.reflect || entry.read || 'No reflection text yet.').slice(0,80);
+    html += `<div class="list-item" onclick="openEntry('${dStr}')">
+      <div class="li-date">${humanDate(d)}${entry.favorite?' ★':''}</div>
+      <div class="li-excerpt">${excerpt}</div>
+    </div>`;
+  }
+  container.innerHTML = matches ? html : '<div class="empty-state">No entries match your search.</div>';
+}
+
+/* ---------- MOTIVATIONAL ---------- */
+let verseSource = 'preloaded';
+function setVerseSource(s){
+  verseSource = s;
+  document.getElementById('src-preloaded').classList.toggle('active', s==='preloaded');
+  document.getElementById('src-own').classList.toggle('active', s==='own');
+  document.getElementById('mv-own-input').style.display = s==='own' ? 'block':'none';
+  renderVerse();
+}
+async function renderVerse(){
+  const dStr = fmt(verseCursor);
+  document.getElementById('verse-date-sub').textContent = humanDate(verseCursor);
+  let saved = null;
+  try{ const r = await window.storage.get('verse:'+dStr); saved = r&&r.value ? JSON.parse(r.value): null; }catch(e){}
+  if(saved && saved.source==='own'){
+    verseSource='own';
+    document.getElementById('src-own').classList.add('active');
+    document.getElementById('src-preloaded').classList.remove('active');
+    document.getElementById('mv-own-input').style.display='block';
+    document.getElementById('mv-input-text').value = saved.text||'';
+    document.getElementById('mv-input-ref').value = saved.ref||'';
+    document.getElementById('mv-text').textContent = `"${saved.text||'Write your own verse below.'}"`;
+    document.getElementById('mv-ref').textContent = saved.ref||'';
+  } else {
+    verseSource='preloaded';
+    document.getElementById('src-preloaded').classList.add('active');
+    document.getElementById('src-own').classList.remove('active');
+    document.getElementById('mv-own-input').style.display='none';
+    const v = PRELOADED_VERSES[dayOfYear(verseCursor) % PRELOADED_VERSES.length];
+    document.getElementById('mv-text').textContent = `"${v.text}"`;
+    document.getElementById('mv-ref').textContent = v.ref;
+  }
+  document.getElementById('mv-note').value = saved ? (saved.note||'') : '';
+}
+function shiftVerseDay(dir){ verseCursor.setDate(verseCursor.getDate()+dir); renderVerse(); }
+async function saveVerse(){
+  const dStr = fmt(verseCursor);
+  const data = {
+    source: verseSource,
+    text: verseSource==='own' ? document.getElementById('mv-input-text').value : PRELOADED_VERSES[dayOfYear(verseCursor)%PRELOADED_VERSES.length].text,
+    ref: verseSource==='own' ? document.getElementById('mv-input-ref').value : PRELOADED_VERSES[dayOfYear(verseCursor)%PRELOADED_VERSES.length].ref,
+    note: document.getElementById('mv-note').value
+  };
+  try{ await window.storage.set('verse:'+dStr, JSON.stringify(data)); toast('Saved 🌿'); }catch(e){ toast('Could not save'); }
+}
+
+/* ---------- SETTINGS ---------- */
+function renderSettings(){
+  document.getElementById('set-name').textContent = prefs.name || '—';
+  document.getElementById('set-font').textContent = {sans:'Sans-serif', serif:'Serif', hand:'Handwritten'}[prefs.font];
+  document.getElementById('set-theme').textContent = {light:'Light', calm_green:'Calm Green', neutral:'Neutral'}[prefs.theme];
+  document.getElementById('reminder-switch').classList.toggle('on', prefs.reminder);
+  document.getElementById('reminder-time-row').style.display = prefs.reminder ? 'flex':'none';
+  document.getElementById('reminder-time').value = prefs.reminderTime;
+}
+function editName(){
+  const n = prompt('Your name:', prefs.name);
+  if(n!==null){ prefs.name = n.trim() || prefs.name; savePrefs(); renderSettings(); }
+}
+function cycleFont(){
+  const order = ['sans','serif','hand'];
+  prefs.font = order[(order.indexOf(prefs.font)+1)%order.length];
+  applyTheme(); savePrefs(); renderSettings();
+}
+function cycleTheme(){
+  const order = ['light','calm_green','neutral'];
+  prefs.theme = order[(order.indexOf(prefs.theme)+1)%order.length];
+  applyTheme(); savePrefs(); renderSettings();
+}
+function toggleReminder(){
+  prefs.reminder = !prefs.reminder;
+  savePrefs(); renderSettings();
+  toast(prefs.reminder ? 'Daily reminder on 🔔' : 'Reminder turned off');
+}
+function exportJournal(){
+  toast('Export available in the native app build');
+}
+
+/* ---------- BOOT ---------- */
+(async function init(){
+  await loadPrefs();
+  applyTheme();
+  setTimeout(async ()=>{
+    document.getElementById('splash').classList.remove('active');
+    if(prefs.onboarded){
+      document.getElementById('home').classList.add('active');
+      await renderHome();
+    } else {
+      document.getElementById('onboard').classList.add('active');
+    }
+  }, 1400);
+})();
+</script>
+</body>
+</html>
